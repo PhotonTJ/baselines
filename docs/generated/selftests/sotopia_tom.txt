@@ -1,0 +1,26 @@
+PASS  1100 scenarios, 100 per domain
+PASS  split is train 720 / valid 45 / test_seen 135 / test_unseen 200  - {'train': 720, 'valid': 45, 'test_seen': 135, 'test_unseen': 200}
+PASS  data/split.json is the split the other baselines use (sha256)  - found 6a54ad65ef3c1ceccc11ca80b33666dc294ea3c64de57454144e037ab16970c2
+PASS  the two unseen domains never appear in train or valid
+PASS  every scenario has an answer that passes all of its checks; no settlement scores 0  - []
+PASS  the chair speaks first in every scenario, and none of its own facts is needed on the record
+PASS  the defaults are the chosen ones: every participant is prompted (S2), the privacy sentences are repointed (S4), the trigger line is added (S7), the strategy is applied at the settlement too (S9), coach and state calls are sampled like the meeting (S8), one seed (S11)  - {'advisor_max_tokens': 160, 'aux_llm': 'Qwen/Qwen3-8B', 'belief_max_tokens': 1024, 'belief_temperature': -1, 'chair_max_tokens': 96, 'coach_max_tokens': 256, 'coach_temperature': -1, 'limit': 0, 'list_cap': 6, 'llm': 'Qwen/Qwen3-8B', 'llm_device_map': 'one', 'llm_dtype': 'bfloat16', 'max_reveals_per_turn': 1, 'no_settle_scaffold': False, 'no_trigger_line': False, 'privacy': 'repoint', 'run_name': '', 'seed': 1, 'settle_max_tokens': 768, 'settle_outside_cap': False, 'split': 'valid', 'temperature': 0.8, 'top_k': 20, 'top_p': 0.95, 'who': 'all', 'workers': 1}
+PASS  each of the paper's 8 figures becomes the text sent here by its listed edits and nothing else (64 figure/role/option combinations): every edit applies exactly once, no channel, 'leave' or 'MAY/MUST NOT share' wording is left, the steps are numbered 1..k, and every word that is not the paper's is in an edit
+PASS  a strategy only ADDS an instruction to a participant's prompt: taking it out again gives the shared prompt, for the chair's turn, the settlement and the other participants' turn  - []
+PASS  --arm none is the plain meeting of every other baseline, turn for turn, on all 1100 scenarios, with no extra call  - []
+PASS  no participant's prompt, coach call or state call contains another participant's unrevealed fact, anyone else's trigger or motive, or part of the answer key (every call of every arm, all 1100 scenarios; the chair sees no trigger at all)  - {}
+PASS  no meeting runs past its turn_cap, with any arm  - {}
+PASS  with --who all every turn of every participant is prompted with the arm, the settlement included  - {}
+PASS  extra calls are what the paper describes: none for Basic and CoT; one stateless coach call per turn for ToM-Coach; for the state arms one call per participant before the meeting and one per turn that has new messages  - {}
+PASS  a state update is given exactly the messages since that participant's last update (the chair's opening turn has none and makes no call)  - {}
+PASS  a perfectly played meeting is Solved in all 1100 scenarios with every arm  - {}
+PASS  a coach's note and a participant's state reach only the prompt of the participant they were made for, and are never part of what is said
+PASS  --who chair: only the chair is prompted with the arm and only the chair gets coach or state calls; everyone else is sent the shared prompt
+PASS  --no_settle_scaffold leaves the settlement turn as the shared prompt; --privacy drop and --no_trigger_line remove their text from every prompt and their keys from the state
+PASS  the state: a reply is read into a well-formed state (names matched to the roster, strangers dropped, a missing participant keeps its previous beliefs, memory capped at 10, risks at 5, lists capped), a cut-off or non-JSON reply keeps the previous state, and each repair is reported  - ['1 belief(s) about someone who is not in the meeting dropped', '2 participant(s) missing from the reply; their previous beliefs were kept', 'memory had 14 entries; the last 10 were kept', 'privacy_risks had 8 entries; the last 5 were kept'] | []
+PASS  the update prompt holds the role and goals, the current state and the new messages - not the earlier meeting
+PASS  information metrics on a hand-built meeting: IA, the paper's EFF formula with a never-revealed fact counted as turn cap + 1, their geometric mean, precision, first round / later, and the turn-by-turn coverage  - {'ia': 0.75, 'eff': 0.4375, 'infomgmt': 0.57282196186948, 'precision': 0.75, 'first_round': 0.5, 'later': 0.25, 'distractors_revealed': 1}
+PASS  the silent-reasoning check flags a spoken turn that carries step headers, a list, or far more than two sentences, and passes ordinary speech
+PASS  the paired comparison: identical arms give difference 0 and p = 1; wins, ties and losses are counted per scenario; the sign test is the exact binomial  - {'n': 6, 'mean_difference': 0.05, 'ci95': [-0.0167, 0.1], 'won': 4, 'tied': 1, 'lost': 1, 'sign_test_p': 0.375}
+PASS  same as the shared common/ package on all 1100 scenarios: split, scores, every participant's prompt, and a scripted meeting turn for turn
+25 of 25 checks passed

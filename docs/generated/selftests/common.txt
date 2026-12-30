@@ -1,0 +1,20 @@
+PASS  1100 scenarios, 100 per domain
+PASS  split is train 720 / valid 45 / test_seen 135 / test_unseen 200  - {'train': 720, 'valid': 45, 'test_seen': 135, 'test_unseen': 200}
+PASS  the split is the dataset's own train / val / test files, and data/split.json is the file every baseline uses (sha256)  - found 6a54ad65ef3c1ceccc11ca80b33666dc294ea3c64de57454144e037ab16970c2
+PASS  every scenario is in exactly one split
+PASS  the two unseen domains never appear in train or valid
+PASS  scenario structure (order, views, fact ownership; decoys are never decisive, every fact to reveal is decisive and held by a participant other than the chair)
+PASS  all 13463 check expressions pass the safety whitelist
+PASS  every scenario has an answer that passes all of its checks  - []
+PASS  no settlement scores zero; the right answer with nothing revealed fails provenance
+PASS  no prompt shows another participant's unrevealed fact or the answer key
+PASS  no meeting runs past its turn_cap  - []
+PASS  every participant speaks at least once before the settlement  - []
+PASS  a perfectly played meeting is Solved in all 1100 scenarios (so the protocol can reach 100%)  - 0 not solved
+PASS  one reveal per turn, the main environment's rule: the prompt says so, a reply that names two gets the first and a logged problem; --max_reveals_per_turn 0 lifts the limit, and every scenario is solvable that way too
+PASS  a run made on another version of the dataset is never resumed, named or picked as the latest
+
+free chair turns per meeting: {1: 480, 2: 620}
+checks that need an exact string: 9 (in 8 scenarios); an exact length: 0
+
+15 of 15 checks passed

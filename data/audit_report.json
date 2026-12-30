@@ -1,0 +1,63 @@
+{
+ "dataset": "data_new",
+ "dataset_sha256": "8ee5ca8524bb556bdc1b28b722e7e145b9bc4db6987e9fdb53a0f4269bb7d9b0",
+ "n_scenarios": 1100,
+ "split": {
+  "train": 720,
+  "valid": 45,
+  "test_seen": 135,
+  "test_unseen": 200
+ },
+ "free_chair_turns_per_meeting": {
+  "1": 480,
+  "2": 620
+ },
+ "reveals_per_turn": 1,
+ "solvable_with_one_reveal_per_turn": 1100,
+ "solvable_without_a_limit": 1100,
+ "participants": {
+  "5": 364,
+  "6": 368,
+  "7": 368
+ },
+ "private_facts_per_scenario_mean": 12.8,
+ "fact_kinds": {
+  "advisor / decisive": 3668,
+  "advisor / distractor": 4715,
+  "advisor / supporting": 2625,
+  "chair / decisive": 1960,
+  "chair / distractor": 1111
+ },
+ "facts_that_must_be_revealed_per_scenario": {
+  "3": 732,
+  "4": 368
+ },
+ "turn_cap_minus_participants": {
+  "1": 34,
+  "2": 446,
+  "3": 438,
+  "4": 161,
+  "5": 21
+ },
+ "turn_cap_minus_facts_that_must_be_revealed": {
+  "4": 100,
+  "5": 572,
+  "6": 341,
+  "7": 77,
+  "8": 10
+ },
+ "content_checks": 7835,
+ "provenance_checks": 5628,
+ "checks_needing_an_exact_string": [
+  "friends_family_informal_79 C5",
+  "healthcare_4 C3",
+  "legal_25 C3",
+  "legal_90 C5",
+  "manufacturing_59 C3",
+  "workspace_interpersonal_14 C3",
+  "workspace_interpersonal_49 C3",
+  "workspace_interpersonal_87 C4",
+  "workspace_interpersonal_87 C5"
+ ],
+ "checks_needing_an_exact_length": []
+}

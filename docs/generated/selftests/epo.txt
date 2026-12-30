@@ -1,0 +1,24 @@
+PASS  1100 scenarios, 100 per domain
+PASS  split is train 720 / valid 45 / test_seen 135 / test_unseen 200  - {'train': 720, 'valid': 45, 'test_seen': 135, 'test_unseen': 200}
+PASS  data/split.json is the split the other baselines use (sha256)  - found 6a54ad65ef3c1ceccc11ca80b33666dc294ea3c64de57454144e037ab16970c2
+PASS  the two unseen domains never appear in train or valid
+PASS  every check expression passes the safety whitelist
+PASS  every scenario has an answer that passes all of its checks; no settlement scores zero  - []
+PASS  a strategy is written at every chair turn: 2 per meeting in 480 scenarios, 3 in 620  - {2: 480, 3: 620}
+PASS  the strategist's conversation alternates human/gpt, ends on the settlement turn, and each strategy reaches the chair's turn it was written for  - []
+PASS  the strategist and the judge never see an unrevealed fact of another participant, a trigger, a motive or the answer key
+PASS  no meeting runs past its turn_cap  - []
+PASS  a perfectly played meeting with a strategist is Solved in all 1100 scenarios  - 0 not solved
+PASS  the strategy reaches the chair as the authors' sentence, when speaking and when settling; an empty strategy adds nothing
+PASS  strategy parsing (tag, missing tag, reasoning before it, empty, too long)  - []
+PASS  returns and per-meeting weights equal the authors' preprocessing.py on 2000 random cases; the reward rule (named -> 1, last -> score)  - largest difference 0.00e+00
+PASS  'trajectory' gives a 20% meeting and a 90% meeting the same weights; 'dataset' keeps them apart  - trajectory [[0.99, 1.0], [0.99, 1.0]], dataset [[0.22, 0.222], [0.99, 1.0]]
+PASS  '--judge_reward score': a named strategy earns the meeting's score, so a failed meeting rewards nothing whatever the judge names
+PASS  '--advantage_baseline scenario': the worse rollout of a scenario gets negative weights, each scenario is centred on 0, a lone rollout gets 0  - weights [[1.0, 0.503], [-1.0, -0.503], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]
+PASS  '--advantage_baseline dataset': weights average to 0 at every strategy position, some negative  - means [-6.661338147750939e-17, 7.771561172376095e-17]
+PASS  the authors' rule (--judge_reward one --advantage_baseline none --advantage_norm trajectory) still equals their code on 500 random meetings  - largest difference 0.00e+00
+PASS  reading the judge's reply (JSON, fenced, cut off, out-of-range, not JSON)  - []
+PASS  same as the shared common/ package on all 1100 scenarios: split, scores, every participant's prompt, and a scripted meeting turn for turn
+
+strategies per meeting: {2: 480, 3: 620}   (when the chair speaks: {1: 480, 2: 620})
+21 of 21 checks passed

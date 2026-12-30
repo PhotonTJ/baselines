@@ -1,0 +1,14 @@
+# The baselines with vLLM: the environment for the GPU machine (Linux, Python 3.10-3.13).
+# Use a NEW environment: vLLM brings its own PyTorch and would replace the one you have.
+# These versions belong together: vLLM 0.19.1 was released and tested with transformers 5.5.3,
+# runs Qwen3 and Qwen3.5, and its PyTorch 2.10 works with NVIDIA drivers for CUDA 12.
+# Newer vLLM (0.20 and later) is built for CUDA 13 and needs a newer driver.
+vllm==0.19.1
+transformers==5.5.3
+accelerate>=1.1
+peft==0.18.1
+huggingface_hub
+sentence-transformers   # SOTOPIA-Omega's S_div column
+numpy
+matplotlib
+requests

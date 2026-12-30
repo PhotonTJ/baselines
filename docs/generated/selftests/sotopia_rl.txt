@@ -1,0 +1,18 @@
+PASS  1100 scenarios, 100 per domain
+PASS  split is train 720 / valid 45 / test_seen 135 / test_unseen 200  - {'train': 720, 'valid': 45, 'test_seen': 135, 'test_unseen': 200}
+PASS  data/split.json is the split the other baselines use (sha256)  - found 6a54ad65ef3c1ceccc11ca80b33666dc294ea3c64de57454144e037ab16970c2
+PASS  no needed fact belongs to the chair (the chair cannot reveal, so every needed fact on the record was revealed by a participant after a chair turn)  - 0
+PASS  the defaults are the chosen ones: the alternative column for R1, R2, R3, R6, R7, R8, R9, R14; the plan's default for R4, R5, R10, R11, R12, R13, R15  - {}
+PASS  a plain meeting makes one call per turn and nothing else (720 train scenarios)  - []
+PASS  every training row's prompt is exactly the prompt the meeting sent at that turn  - []
+PASS  parse_advisor_reply, factored out of the meeting, gives what the meeting recorded for every participant reply  - []
+PASS  a GRPO candidate is turned into an action exactly as the meeting does: the recorded reply of every action gives back its training target  - []
+PASS  computed attribution on 720 hand-built meetings: a chair turn is credited with the needed facts revealed after it (until its next turn), a participant with the facts it revealed, a distractor with nothing; goal credit = the passing checks those facts flip; every action gets the relationship score; the settlement is unlabelled unless --label_settlement
+PASS  on 720 scripted episodes: every needed fact on the record is credited to exactly two actions (so the knowledge rewards sum to 2 x G), goal credit is in [0, 1], each action's relationship reward is its speaker's score, and exactly the spoken turns are labelled
+PASS  the judge's and the attributor's prompts show no trigger, motive, unrevealed fact of anyone else, or part of the answer key (200 episodes, every participant and dimension)
+PASS  a judge reply is read nested or flat, fenced or not; out of range, missing or unreadable -> 0 and counted; attribution scores outside 0-3 are dropped; --attribution llm makes one call per participant and dimension and gives every spoken action a value in [0, 1]  - True True True
+PASS  the combined label: each dimension min-max normalised over the labelled rows, then the weighted mean (1,1,1 Sotopia-RL; 1,0,0 Goal-RL); an unlabelled row is ignored; a dimension that never varies contributes 0  - [0.0, 0.8333333333333334, 0.8333333333333334]
+PASS  pair-ranking counts only pairs from one meeting (ties in the prediction count half); the held-out set is whole scenarios (72 of 720)
+PASS  with --label_settlement --settle_reward verifier a settlement candidate scores exactly what the meeting's own settlement scored  - []
+PASS  same as the shared common/ package on all 1100 scenarios: split, scores, every participant's prompt, and a scripted meeting turn for turn
+17 of 17 checks passed

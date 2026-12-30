@@ -1,0 +1,24 @@
+PASS  1100 scenarios, 100 per domain
+PASS  split is train 720 / valid 45 / test_seen 135 / test_unseen 200  - {'train': 720, 'valid': 45, 'test_seen': 135, 'test_unseen': 200}
+PASS  data/split.json is the split the other baselines use (sha256)  - found 6a54ad65ef3c1ceccc11ca80b33666dc294ea3c64de57454144e037ab16970c2
+PASS  the defaults are the chosen ones: the alternative column for D6 (2,880 episodes), D7 (PCA) and D9 (best on valid), the plan's default for the rest  - {}
+PASS  what stage 1 clones is exactly what the meeting sent and the model replied, for the chair, for everyone, and without settlements (720 train scenarios, 1858 chair actions)
+PASS  a settlement prompt is recognised as one, and nothing else is
+PASS  the held-out set is whole scenarios (72 of 720)
+PASS  the checkpoint with the best valid pass rate is chosen, the earlier on a tie
+PASS  returns are discounted along an episode and stop at its end; the variance between scenarios is 1 when only the scenario matters and 0 when it does not
+PASS  rewards on 720 scripted meetings (1858 chair steps, 39 unreadable settlements): the last step gets the pass rate and the others 0; shaped adds each needed fact once, to the step it followed; with an unsteered settlement the last spoken turn gets the pass rate
+PASS  W: the principal components of the centred embeddings, unit length, largest first (against numpy's SVD)
+PASS  planner: RL starts exactly at the clone; a PCA prefix is one vector repeated, as long as the action, and W is not trained; the RL moves a dimension by at most --max_delta; saving and loading changes nothing  - [True, True, True, True, True, True, True, True, True]
+PASS  steered meetings (120): the state is read from the plain prompt, only the chair has an action, the others' prompts and sampling are the plain ones, and the prefix the planner makes is the one the model gets (314 steered turns)
+PASS  --plain_settlement leaves the settlement unsteered; --steer all steers every turn
+PASS  the buffer keeps each step's successor inside its own meeting, also in a subset
+PASS  TD3+BC on a toy buffer that pays for one action dimension moves that dimension up and the others less, leaves the clone alone, and its critic ranks unseen actions within a scenario  - moved 0.414, others at most 0.201, correlation 0.65
+PASS  actor and target networks move every --policy_freq steps; alpha 0 is TD3 without the BC term; a last step's target is its reward
+PASS  tiny model: the clone loss is the mean NLL of the utterance's tokens (with the end-of-turn token unless it was cut), and the state is the last layer at the last prompt token
+PASS  tiny model: the clone loss reaches the planner through the frozen model, and no parameter of the model gets a gradient
+PASS  tiny model: the prefix sits in front of the prompt (after a beginning-of-text token if there is one); generating from embeddings without a prefix equals plain generation; a prefix changes what the model predicts  - True True 1.2e-03
+PASS  tiny model: fitting the planner lowers the NLL of the model's own utterances  - 5.173 -> 5.143
+PASS  a model folder with a Qwen3-style template in bfloat16: prompt, end-of-turn token, state, clone loss and a steered meeting all work through the real loader  - True True True
+PASS  same as the shared common/ package on all 1100 scenarios: split, scores, every participant's prompt, and a scripted meeting turn for turn
+23 of 23 checks passed

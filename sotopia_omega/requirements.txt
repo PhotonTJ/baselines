@@ -1,0 +1,9 @@
+torch>=2.2
+transformers>=5.6       # step 1, the Qwen3.5-9B expert; the rest needs 4.51
+accelerate>=0.30
+peft>=0.11
+numpy
+matplotlib
+requests
+# optional, for the S_div column (all-MiniLM-L6-v2, as in the paper):
+# sentence-transformers
