@@ -18,6 +18,10 @@ STAGES (--stages, in this order)
         reward model; the policy is updated against a frozen copy of bc/ (KL, --beta).
         A checkpoint after each epoch; the last -> grpo/  (the paper: the final one)
   --bc_from RUN  use RUN's bc/ instead of training one (Goal-RL above)
+  --rm_from RUN  use RUN's rm/ instead of training one. GRPO alone, from a run whose bc and
+                 rm stages are done (it may have been stopped during GRPO):
+                     python step2_train.py --run_name grpo_only --stages grpo \
+                         --bc_from RUN --rm_from RUN --collect_run RUN'S_STEP1_RUN
 
 CONVERSATIONS. --probe_meetings valid meetings (the first N of the valid split) are played
 with the model the run starts from (untrained, or bc_from's policy), after BC, and after
@@ -61,14 +65,19 @@ def main():
     g.add_argument("--bc_from", default="",
                    help="a step-2 run (or folder) whose bc/ is the policy to start from; "
                         "skips the bc stage")
+    g.add_argument("--rm_from", default="",
+                   help="a step-2 run (or folder) whose rm/ is the reward model GRPO "
+                        "follows; skips the rm stage")
     args = config.parse(ap)
     stages = [x.strip() for x in args.stages.split(",") if x.strip()]
     if any(x not in ("bc", "rm", "grpo") for x in stages):
         raise SystemExit("--stages: bc, rm, grpo")
     if "bc" in stages and args.bc_from:
         raise SystemExit("--bc_from replaces the bc stage: drop bc from --stages")
-    if "grpo" in stages and "rm" not in stages:
-        raise SystemExit("grpo needs the reward model trained in the same run: add rm")
+    if "rm" in stages and args.rm_from:
+        raise SystemExit("--rm_from replaces the rm stage: drop rm from --stages")
+    if "grpo" in stages and "rm" not in stages and not args.rm_from:
+        raise SystemExit("grpo needs a reward model: add rm, or --rm_from")
     if "grpo" in stages and "bc" not in stages and not args.bc_from:
         raise SystemExit("grpo starts from a behaviour-cloned policy: add bc, or --bc_from")
     weights = labels.parse_weights(args.weights)
@@ -78,9 +87,14 @@ def main():
     cfg["collect_run_dir"] = source
     bc_dir = None
     if args.bc_from:
-        bc_dir = os.path.join(runlog.find_run(config.HERE, config.STEP2, args.bc_from), "bc") \
-            if not os.path.exists(os.path.join(args.bc_from, student_mod.META)) else args.bc_from
-        cfg["bc_from_dir"] = bc_dir
+        bc_dir = cfg["bc_from_dir"] = stage_of(args.bc_from, "bc")
+    rm_dir = None
+    if args.rm_from:
+        rm_dir = cfg["rm_from_dir"] = stage_of(args.rm_from, "rm")
+        rm_meta = student_mod.read_meta(rm_dir)
+        if rm_meta.get("weights") != weights:
+            raise SystemExit("%s was trained with the label weights %s; this run has %s "
+                             "(--weights)" % (rm_dir, rm_meta.get("weights"), weights))
     run = runlog.Run(config.HERE, config.STEP2, args.run_name, cfg, resume_ok=False)
     runlog.set_seed(args.seed)
     step1 = json.load(open(os.path.join(source, "config.json"), encoding="utf-8"))["config"]
@@ -103,6 +117,7 @@ def main():
             "episode_llm": step1.get("episode_llm") or step1.get("llm")}
     results = {"step": config.STEP2, "stages": stages, "llm": args.llm, "weights": weights,
                "normaliser": norm, "collect_run": source, "bc_from": bc_dir,
+               "rm_from": rm_dir,
                "label_settlement": step1.get("label_settlement"),
                "n_actions": len(rows), "probes": {}, "warnings": []}
     probes = Probes(run, args, learner)
@@ -123,6 +138,17 @@ def main():
     # ------------------------------------------------------------ reward model
     if "rm" in stages:
         results["rm"] = train_rm(run, args, learner, train_rows, held_rows, lora, meta)
+    elif rm_dir:
+        learner.load("rm", rm_dir, trainable=False)
+        results["rm"] = {"from": rm_dir,
+                         "best": {k: rm_meta.get(k) for k in ("pair_rank", "mse", "step")}}
+        run.log("reward model from %s (step %s, held-out pair-ranking %s)"
+                % (rm_dir, rm_meta.get("step"), _f(rm_meta.get("pair_rank"))))
+        trained_on = _name(rm_meta.get("collect_run") or source)
+        if trained_on != _name(source):
+            results["warnings"].append("the reward model was trained on the episodes of %s, "
+                                       "GRPO's states are from %s" % (trained_on, _name(source)))
+    if "rm" in results:
         pr = results["rm"]["best"]["pair_rank"]
         if pr is not None and pr < 0.6:
             results["warnings"].append(
@@ -489,6 +515,36 @@ def train_grpo(run, args, learner, states, scen, probes, meta):
             "reward_first_tenth": statistics.mean(x["reward_mean"] for x in first),
             "reward_last_tenth": statistics.mean(x["reward_mean"] for x in last),
             "kl_last_tenth": statistics.mean(x["kl"] for x in last)}
+
+
+def _name(path):
+    """The last folder of a path written on this machine or on another."""
+    return path.replace("\\", "/").rstrip("/").split("/")[-1]
+
+
+def stage_of(name, stage):
+    """The bc/ or rm/ folder of another step-2 run, given by run name or folder. The run may
+    have been stopped later on, but this stage must have been finished."""
+    for path in (name, os.path.join(name, stage),
+                 os.path.join(config.HERE, "runs", config.STEP2, name, stage)):
+        if os.path.exists(os.path.join(path, student_mod.META)):
+            break
+    else:
+        raise SystemExit("no finished %s/ in %s (looked for %s)"
+                         % (stage, name, os.path.join(path, student_mod.META)))
+    done_in = os.path.dirname(os.path.abspath(path))
+    if not runlog.same_dataset(done_in):
+        raise SystemExit("%s was made on another version of the dataset" % path)
+    log = os.path.join(done_in, "rm_train_log.json")
+    if stage == "rm" and os.path.exists(log):       # rm/ is written during the stage too
+        with open(log, encoding="utf-8") as f:
+            step = json.load(f)[-1]["step"]
+        with open(os.path.join(done_in, "config.json"), encoding="utf-8") as f:
+            total = json.load(f)["config"]["rm_steps"]
+        if step < total:
+            raise SystemExit("the reward model in %s stopped at step %d of %d: train it "
+                             "again" % (path, step, total))
+    return path
 
 
 def _copy(src, dst):

@@ -49,6 +49,7 @@ EXPECT = {("step1_collect", n()): COLLECT, ("step1_collect", n("llm")): COLLECT,
           ("step2_train", n("settle")): TRAIN + BC,
           ("step2_train", n("gate")): ["results.json", "conversations.json",
                                        "rm/student.json", "rm_eval.png"],
+          ("step2_train", n("grpo_only")): [f for f in TRAIN if not f.startswith("rm")],
           ("step3_validate", n()): PLAY + ["by_domain_%s.png" % r for r in
                                            ("untrained", "bc", "grpo_epoch1", "grpo_epoch2")],
           ("compare", NAME): ["comparison.json", "comparison.txt", "comparison.png"]}
@@ -107,6 +108,9 @@ def main():
         + ["--grpo_max_states", "0", "--num_generations", "2"],
         ["step2_train.py", "--collect_run", n(), "--run_name", n("gate"), "--stages",
          "rm,grpo", "--bc_from", n(), "--rm_gate", "1.01"] + small,
+        # GRPO alone, from the BC policy and the reward model of the first run
+        ["step2_train.py", "--collect_run", n(), "--run_name", n("grpo_only"), "--stages",
+         "grpo", "--bc_from", n(), "--rm_from", n(), "--grpo_epochs", "1"] + small,
         # ---- step 3: every checkpoint on valid
         ["step3_validate.py", "--train_run", n(), "--llm", student, "--limit", "3",
          "--seed", "1"],
@@ -166,6 +170,10 @@ def main():
     if "grpo" in gate or not any("stopped before GRPO" in w for w in gate["warnings"]) or \
             os.path.exists(os.path.join(HERE, "runs", "step2_train", n("gate"), "grpo")):
         problems.append("--rm_gate did not stop the run before GRPO")
+    alone = load("step2_train", n("grpo_only"), "results.json")
+    if alone["rm"]["best"] != res["rm"]["best"] or alone["rm"]["from"] != alone["rm_from"] or \
+            len(alone["grpo"]["checkpoints"]) != 1:
+        problems.append("GRPO alone did not use the first run's reward model: %s" % alone["rm"])
     settle_states = sum(1 for line in open(os.path.join(
         HERE, "runs", "step2_train", n("settle"), "grpo_samples.jsonl"), encoding="utf-8")
         if json.loads(line)["kind"] == "settle")
