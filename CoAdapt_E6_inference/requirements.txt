@@ -1,0 +1,8 @@
+# E4 on Vast.ai: vast/setup.sh installs these next to torch 2.10 (cu128) in /workspace/e4env.
+# Versions of the ICLR training env (ICLR/train_env_requirements.txt); keep transformers < 5.
+transformers==4.57.6
+peft==0.20.0
+accelerate==1.15.0
+huggingface_hub<1.0
+safetensors
+# check.py, report.py and run.py need only the standard library.
